@@ -1,17 +1,17 @@
-<!-- <div class="container">
+ <div class="container">
     <form class="form-inline">
         <div class="form-group mx-sm-3 mb-2 mt-2 ">
             <label>Nom voiture en tapant</label>
             <input class="form-control" #searchTerm (keyup)="onKeyUp(searchTerm.value)">
         </div>
-    </form> -->
-    <div class="container">
+    </form>  
+     <!-- <div class="container">
     <form class="form-inline">
         <div class="form-group mx-sm-3 mb-2 mt-2 ">
             <label>Nom voiture en tapant</label>
             <input #nom [(ngModel)]="searchTerm" name="searchTerm" class="form-control">
         </div>
-    </form>
+    </form>  -->
 
 
     <div class="card shadow mb-4">
@@ -24,7 +24,7 @@
                     <th>Date Création</th>
                     <th>Marque</th>
                 </tr>
-                @for (voiture of voitures | searchFilter: searchTerm; ; track voiture.idvoiture)
+                @for (voiture of voitures ;  track voiture.idvoiture)
                 {
                 <tbody>
                     <tr>

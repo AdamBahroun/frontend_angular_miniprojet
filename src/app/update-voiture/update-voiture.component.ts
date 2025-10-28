@@ -9,8 +9,7 @@ import { Marque } from '../model/marque.model';
 @Component({
   selector: 'app-update-voiture',
   imports: [FormsModule,CommonModule],
-  templateUrl: './update-voiture.component.html',
-  styles: ``
+  templateUrl: './update-voiture.component.html'
 })
 export class UpdatevoitureComponent implements OnInit{
   

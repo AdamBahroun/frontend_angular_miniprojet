@@ -4,17 +4,18 @@ import { voitureService } from '../services/voiture.service';
 import { CommonModule } from '@angular/common';
 import { Marque } from '../model/marque.model';
 import { FormsModule } from '@angular/forms';
-import { SearchFilterPipe } from '../search-filter.pipe';
+//import { SearchFilterPipe } from '../search-filter.pipe';
 
 @Component({
   selector: 'app-recherche-par-nom',
-  imports: [CommonModule,  FormsModule,SearchFilterPipe],
+  imports: [CommonModule,  FormsModule,/* SearchFilterPipe */],
   templateUrl: './recherche-par-nom.component.html',
 })
 export class RechercheParNomComponent {
   voitures: Voiture[];
   marques!: Marque[];
   idmarque!: number;
+  allvoitures!:Voiture[];
   searchTerm!: string;
   constructor(private voitureService: voitureService) {
     this.voitures = [];
@@ -34,13 +35,19 @@ export class RechercheParNomComponent {
   }
 
   ngOnInit(): void {
-    this.marques = this.voitureService.listeMarques();
-    this.voitures = this.voitureService.listvoitures();
-  } onKeyUp(terme: string): void {
+    this.allvoitures = this.voitureService.listvoitures();
+  } 
+  
+  /* onKeyUp(terme: string): void {
     if (terme.trim() === '') {
       this.voitures = [];
       return;
     }
     this.voitures = this.voitureService.rechercherParNom(terme);
-  }
+  } */
+ onKeyUp(filterText : string){
+this.voitures = this.allvoitures.filter(item =>
+item.nomvoiture?.toLowerCase().includes(filterText));
+}
+
 }
