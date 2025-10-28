@@ -4,7 +4,7 @@
             <table class="table table-striped">
                 @if (voitures.length!=0) {
                 <thead>
-                   <tr> <th>N°</th><th>Id</th><th>Nom</th> <th>Prix</th> <th>Date Création</th> <th>Marques</th></tr>
+                   <tr> <th>N°</th><th>Id</th><th>Nom</th> <th>Prix</th> <th>Date Création</th> <th>email</th><th>Marques</th></tr>
                 </thead>}
                 @for(voiture of voitures;track voiture.idvoiture; let i=$index;let nbr=$count; let first=$first; let last=$last){
                 
@@ -15,6 +15,7 @@
                     <td>{{voiture.nomvoiture}}</td>
                     <td>{{voiture.prixvoiture}}</td>
                     <td>{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
+                    <td>{{voiture.email}}</td>
                     <td>{{voiture.marque?.nommarque}}</td>
                     <td><a class="btn btn-danger" (click)="supprimervoiture(voiture)">Supprimer</a></td>
                     <td><a class="btn btn-success" [routerLink]="['/updatevoiture',voiture.idvoiture]">Modifier</a></td>

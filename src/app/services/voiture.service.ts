@@ -36,9 +36,9 @@ export class voitureService {
     ];
 
     this.voitures = [
-      { idvoiture: 1, nomvoiture: "Porsche 911 ", prixvoiture: 213000, dateCreation: new Date("01/14/2011"), marque: { idmarque: 14, nommarque: "Porsche" } },
-      { idvoiture: 2, nomvoiture: "Audi Rs6", prixvoiture: 140080, dateCreation: new Date("12/17/2010"), marque: { idmarque: 5, nommarque: "Audi" }, },
-      { idvoiture: 3, nomvoiture: "BMW M5", prixvoiture: 166250, dateCreation: new Date("02/20/2010"), marque: { idmarque: 3, nommarque: "BMW" }, }
+      { idvoiture: 1, nomvoiture: "Porsche 911 ", prixvoiture: 213000, dateCreation: new Date("01/14/2011"), marque: { idmarque: 14, nommarque: "Porsche" },email:"Porsche911@gmail.com" },
+      { idvoiture: 2, nomvoiture: "Audi Rs6", prixvoiture: 140080, dateCreation: new Date("12/17/2010"), marque: { idmarque: 5, nommarque: "Audi" },email:"AudiRs6@gmail.com"  },
+      { idvoiture: 3, nomvoiture: "BMW M5", prixvoiture: 166250, dateCreation: new Date("02/20/2010"), marque: { idmarque: 3, nommarque: "BMW" },email:"BMWM5@gmail.com"  }
     ];
   }
   listvoitures(): Voiture[] {

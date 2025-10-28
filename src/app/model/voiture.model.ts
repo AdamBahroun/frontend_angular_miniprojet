@@ -6,4 +6,5 @@ nomvoiture? : string;
 prixvoiture? : number;
  dateCreation? : Date ;
  marque? : Marque;
+email?: string ;
 }
