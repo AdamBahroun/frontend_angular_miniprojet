@@ -4,6 +4,7 @@ import { Voiture } from '../model/voiture.model';
 import { CommonModule } from '@angular/common';
 import { voitureService } from '../services/voiture.service';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-voitures',
@@ -13,7 +14,7 @@ import { RouterLink } from '@angular/router';
 })
 export class voituresComponent {
 voitures :Voiture[];
-constructor(private voitureService: voitureService ) {
+constructor(private voitureService: voitureService,public authService: AuthService ) {
   this.voitures=[]
 
  }
