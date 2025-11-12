@@ -87,5 +87,8 @@ rechercherParNom(nom: string): Voiture[] {
       j.nomvoiture?.toLowerCase().includes(nom.toLowerCase())
     );
   }
+   ajoutermarque( marque: Marque){
+       this.marques.push(marque)
+     }
 }
 
