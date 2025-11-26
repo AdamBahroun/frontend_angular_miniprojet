@@ -1,34 +1,162 @@
-<div class="container">
-    <div class="card shadow mb-4">
-        <div class="card-body">
-            <table class="table table-striped">
-                @if (voitures.length!=0) {
-                <thead>
-                   <tr> <th>N°</th><th>Id</th><th>Nom</th> <th>Prix</th> <th>Date Création</th> <th>email</th><th>Marques</th></tr>
-                </thead>}
-                @for(voiture of voitures;track voiture.idvoiture; let i=$index;let nbr=$count; let first=$first; let last=$last){
-                
-                <tbody>
-                <tr>
-                    <td>{{i+1}}</td>
-                    <td>{{voiture.idvoiture}}</td>
-                    <td>{{voiture.nomvoiture}}</td>
-                    <td>{{voiture.prixvoiture}}</td>
-                    <td>{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
-                    <td>{{voiture.email}}</td>
-                    <td>{{voiture.marque?.nommarque}}</td>
-                    @if(authService.isAdmin()) {
-                    <td><a class="btn btn-danger" (click)="supprimervoiture(voiture)">Supprimer</a></td>
-                    <td><a class="btn btn-success" [routerLink]="['/updatevoiture',voiture.idvoiture]">Modifier</a></td>}
-                    
-
-                </tr>
-                </tbody>
-                <!--@if(last){ <h1>Nombre : {{nbr}}</h1>}-->
-                }
-                @empty {<h1>Aucun voiture trouvé !</h1>}
-            </table>
-            
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="card-title mb-1">Gestion des Voitures</h5>
+          <p class="text-muted mb-0 small">Liste complète du parc automobile</p>
         </div>
+        <span class="badge bg-light">
+          {{sortedVoitures.length || 0}} véhicule(s)
+        </span>
+      </div>
     </div>
+    
+    <div class="card-body">
+      <!-- Contrôles de tri discrets -->
+      <div class="sort-controls">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Trier par</label>
+            <select class="form-select" 
+                    [value]="sortField" 
+                    (change)="changeSort($any($event.target).value)">
+              <option value="idVoiture">ID</option>
+              <option value="nomVoiture">Nom</option>
+              <option value="prixVoiture">Prix</option>
+              <option value="dateCreation">Date création</option>
+              <option value="marque">Marque</option>
+            </select>
+          </div>
+          
+          <div class="col-md-4">
+            <label class="form-label">Ordre</label>
+            <div class="btn-group w-100" role="group">
+              <button type="button" 
+                      class="btn btn-outline-secondary"
+                      [class.active]="sortDirection === 'asc'"
+                      (click)="setSortDirection('asc')">
+                Croissant
+              </button>
+              <button type="button" 
+                      class="btn btn-outline-secondary"
+                      [class.active]="sortDirection === 'desc'"
+                      (click)="setSortDirection('desc')">
+                Décroissant
+              </button>
+            </div>
+          </div>
+          
+          <div class="col-md-4">
+            <div class="d-grid">
+              <button class="btn btn-outline-secondary" (click)="resetSort()">
+                Réinitialiser
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Indicateur de tri discret -->
+        <div class="row mt-2" *ngIf="sortField">
+          <div class="col">
+            <div class="sort-indicator">
+              Tri actuel: <strong>{{getSortFieldName()}}</strong> 
+              ({{sortDirection === 'asc' ? 'croissant' : 'décroissant'}})
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau sobre -->
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr> 
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'idVoiture' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'idVoiture' && sortDirection === 'desc'"
+                  (click)="changeSort('idVoiture')">
+                ID
+              </th>
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'nomVoiture' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'nomVoiture' && sortDirection === 'desc'"
+                  (click)="changeSort('nomVoiture')">
+                Modèle
+              </th>
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'prixVoiture' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'prixVoiture' && sortDirection === 'desc'"
+                  (click)="changeSort('prixVoiture')">
+                Prix
+              </th>
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'dateCreation' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'dateCreation' && sortDirection === 'desc'"
+                  (click)="changeSort('dateCreation')">
+                Date Création
+              </th>
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'marque' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'marque' && sortDirection === 'desc'"
+                  (click)="changeSort('marque')">
+                Marque
+              </th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (sortedVoitures && sortedVoitures.length > 0) {
+              @for (voiture of sortedVoitures; track voiture.idVoiture) {
+                <tr>
+                  <td>
+                    <span class="badge bg-secondary">{{voiture.idVoiture}}</span>
+                  </td>
+                  <td class="fw-medium">{{voiture.nomVoiture}}</td>
+                  <td class="text-success fw-medium">
+                    {{voiture.prixVoiture | number:'1.2-2'}} €
+                  </td>
+                  <td class="text-muted">
+                    {{voiture.dateCreation | date:'dd/MM/yyyy'}}
+                  </td>
+                  <td>
+                    @if(voiture.marque) { 
+                      <span class="badge bg-light">
+                        {{voiture.marque.nommarque}}
+                      </span>
+                    } @else {
+                      <span class="badge bg-light text-muted">
+                        Non assignée
+                      </span>
+                    }
+                  </td>
+                  <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                      <button class="btn btn-success" 
+                              [routerLink]="['/updatevoiture',voiture.idVoiture]"
+                              title="Modifier">
+                        Modifier
+                      </button>
+                      <button class="btn btn-danger" 
+                              (click)="supprimerVoiture(voiture)"
+                              title="Supprimer">
+                        Supprimer
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            } @else {
+              <tr>
+                <td colspan="6" class="empty-state">
+                  <h5>Aucune voiture trouvée</h5>
+                  <p class="text-muted">Commencez par ajouter des véhicules à votre parc</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>

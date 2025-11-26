@@ -24,13 +24,13 @@
                     <th>Date Création</th>
                     <th>Marque</th>
                 </tr>
-                @for (voiture of voitures ;  track voiture.idvoiture)
+                @for (voiture of voitures ;  track voiture.idVoiture)
                 {
                 <tbody>
                     <tr>
-                        <td>{{voiture.idvoiture}}</td>
-                        <td>{{voiture.nomvoiture}}</td>
-                        <td>{{voiture.prixvoiture}}</td>
+                        <td>{{voiture.idVoiture}}</td>
+                        <td>{{voiture.nomVoiture}}</td>
+                        <td>{{voiture.prixVoiture}}</td>
                         <td>{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
                         @if(voiture.marque){
                         <td>{{voiture.marque.nommarque}}</td> }

@@ -4,47 +4,34 @@
     </div>
     
     <form [formGroup]="myForm" (ngSubmit)="addvoiture()">
-        <div class="col-sm-2 col-md-2 col-lg-2">
-            <label>ID voiture</label>
-            <input type="text" formControlName="idvoiture" [(ngModel)]="newvoiture.idvoiture" class="form-control">
-            @if (myForm.get('idvoiture')?.touched && myForm.get('idvoiture')?.invalid) {
-                <div class="text-danger">
-                    @if (myForm.get('idvoiture')?.errors?.['required']) { <small>L'identifiant est obligatoire.</small> }
-                    @if (myForm.get('idvoiture')?.errors?.['pattern']) { <small>Doit contenir uniquement des chiffres.</small> }
-                    @if (myForm.get('idvoiture')?.errors?.['minlength']) { <small>Minimum 1 chiffre.</small> }
-                    @if (myForm.get('idvoiture')?.errors?.['maxlength']) { <small>Maximum 6 chiffres autorisés.</small> }
-                </div>
-            }
-        </div>
-
         <div class="col-sm-4 col-md-4 col-lg-4">
             <label>Nom voiture</label>
-            <input type="text" formControlName="nomvoiture" [(ngModel)]="newvoiture.nomvoiture"class="form-control">
-            @if (myForm.get('nomvoiture')?.touched && myForm.get('nomvoiture')?.invalid) {
+            <input type="text" formControlName="nomVoiture" class="form-control">
+            @if (myForm.get('nomVoiture')?.touched && myForm.get('nomVoiture')?.invalid) {
                 <div class="text-danger">
-                    @if (myForm.get('nomvoiture')?.errors?.['required']) { <small>Le nom est obligatoire.</small> }
-                    @if (myForm.get('nomvoiture')?.errors?.['pattern']) { <small>Caractères spéciaux non autorisés.</small> }
-                    @if (myForm.get('nomvoiture')?.errors?.['minlength']) { <small>Minimum 2 caractères.</small> }
-                    @if (myForm.get('nomvoiture')?.errors?.['maxlength']) { <small>Maximum 30 caractères.</small> }
+                    @if (myForm.get('nomVoiture')?.errors?.['required']) { <small>Le nom est obligatoire.</small> }
+                    @if (myForm.get('nomVoiture')?.errors?.['pattern']) { <small>Caractères spéciaux non autorisés.</small> }
+                    @if (myForm.get('nomVoiture')?.errors?.['minlength']) { <small>Minimum 2 caractères.</small> }
+                    @if (myForm.get('nomVoiture')?.errors?.['maxlength']) { <small>Maximum 30 caractères.</small> }
                 </div>
             }
         </div>
 
         <div class="col-sm-2 col-md-2 col-lg-2">
             <label>Prix voiture</label>
-            <input type="number" formControlName="prixvoiture" [(ngModel)]="newvoiture.prixvoiture"class="form-control">
-            @if (myForm.get('prixvoiture')?.touched && myForm.get('prixvoiture')?.invalid) {
+            <input type="number" formControlName="prixVoiture" class="form-control">
+            @if (myForm.get('prixVoiture')?.touched && myForm.get('prixVoiture')?.invalid) {
                 <div class="text-danger">
-                    @if (myForm.get('prixvoiture')?.errors?.['required']) { <small>Le prix est obligatoire.</small> }
-                    @if (myForm.get('prixvoiture')?.errors?.['min']) { <small>Le prix doit être supérieur à 1000.</small> }
-                    @if (myForm.get('prixvoiture')?.errors?.['max']) { <small>Le prix ne doit pas dépasser 1 000 000.</small> }
+                    @if (myForm.get('prixVoiture')?.errors?.['required']) { <small>Le prix est obligatoire.</small> }
+                    @if (myForm.get('prixVoiture')?.errors?.['min']) { <small>Le prix doit être supérieur à 100.</small> }
+                    @if (myForm.get('prixVoiture')?.errors?.['max']) { <small>Le prix ne doit pas dépasser 1 000 000.</small> }
                 </div>
             }
         </div>
 
         <div class="col-sm-4 col-md-4 col-lg-4">
             <label>Date création</label>
-            <input type="date" formControlName="dateCreation"[(ngModel)]="newvoiture.dateCreation" class="form-control">
+            <input type="date" formControlName="dateCreation" class="form-control">
             @if (myForm.get('dateCreation')?.touched && myForm.get('dateCreation')?.invalid) {
                 <div class="text-danger">
                     @if (myForm.get('dateCreation')?.errors?.['required']) { <small>La date est obligatoire.</small> }
@@ -54,19 +41,8 @@
         </div>
 
         <div class="col-sm-4 col-md-4 col-lg-4">
-            <label>Email :</label>
-            <input type="email" formControlName="email" [(ngModel)]="newvoiture.email"class="form-control">
-            @if (myForm.get('email')?.touched && myForm.get('email')?.invalid) {
-                <div class="text-danger">
-                    @if (myForm.get('email')?.errors?.['required']) { <small>L'email est obligatoire.</small> }
-                    @if (myForm.get('email')?.errors?.['email']) { <small>L'email n'est pas valide.</small> }
-                </div>
-            }
-        </div>
-
-        <div class="col-sm-4 col-md-4 col-lg-4">
             <label>Marque</label>
-            <select class="form-control form-control-lg" formControlName="marque"[(ngModel)]="newIdMarque">
+            <select class="form-control form-control-lg" formControlName="marque">
                 <option value="">-- Sélectionnez une marque --</option>
                 @for(cat of marques; track cat.idmarque){
                     <option [value]="cat.idmarque">{{cat.nommarque}}</option>
@@ -80,10 +56,19 @@
         </div>
 
         <div class="mt-2">
-            <button type="submit" class="btn btn-success" [disabled]="myForm.invalid">Ajouter</button>
-            <div>
-                <h3>{{message}}</h3>
-            </div>
+            <!-- ⭐ Bouton Ajouter qui redirige immédiatement après succès -->
+            <button type="submit" class="btn btn-success" [disabled]="myForm.invalid || isLoading">
+                @if (isLoading) {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Ajouter
+            </button>
+          
+            @if (message) {
+                <div class="mt-2">
+                    <h3>{{message}}</h3>
+                </div>
+            }
         </div>
     </form>
 </div>

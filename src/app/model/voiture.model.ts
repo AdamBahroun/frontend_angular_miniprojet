@@ -1,10 +1,9 @@
 import { Marque } from "./marque.model";
 
 export class Voiture {
-idvoiture? : number;
-nomvoiture? : string;
-prixvoiture? : number;
+idVoiture? : number;
+nomVoiture? : string;
+prixVoiture? : number;
  dateCreation? : Date ;
  marque? : Marque;
-email?: string ;
 }

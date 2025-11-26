@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
   providedIn: 'root'
 })
 export class AuthService {
-  users: User[] = [{ "username": "admin", "password": "123", "roles": ['ADMIN'] },
+  users: User[] = [{ "username": "Admin", "password": "123", "roles": ['ADMIN'] },
   { "username": "ahmed", "password": "123", "roles": ['USER'] }];
   public loggedUser!: string;
   public isloggedIn: Boolean = false;

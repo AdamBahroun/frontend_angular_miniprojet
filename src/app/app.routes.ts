@@ -7,7 +7,7 @@ import { RechercheParNomComponent } from './recherche-par-nom/recherche-par-nom.
 import { LoginComponent } from './login/login.component';
 import { ForbiddenComponent } from './forbidden/forbidden.component';
 import { voitureGuard } from './voiture.guard';
-import { ListeMarqueComponent } from './liste-marque/liste-marque.component';
+import { ListemarquesComponent } from './liste-marque/liste-marque.component';
 
 export const routes: Routes = [
     {path: "voitures", component : voituresComponent},
@@ -17,7 +17,7 @@ export const routes: Routes = [
     {path: "rechercheParNom", component : RechercheParNomComponent},
     {path:  "login", component: LoginComponent},
     {path:  'app-forbidden', component: ForbiddenComponent},
-    {path: "listemarque",component: ListeMarqueComponent},
+    {path: "listemarque",component: ListemarquesComponent},
     {path: "", redirectTo: "voitures", pathMatch: "full"}
     
 
