@@ -41,7 +41,7 @@ export class UpdatevoitureComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    
+    this.initializeForm();
     this.loadMarques();
     this.loadVoiture();
   }

@@ -4,6 +4,7 @@ import { voitureService } from '../services/voiture.service';
 import { CommonModule } from '@angular/common';
 import { Marque } from '../model/marque.model';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../services/auth.service';
 //import { SearchFilterPipe } from '../search-filter.pipe';
 
 @Component({
@@ -19,7 +20,7 @@ export class RechercheParNomComponent implements OnInit {
   searchTerm: string = '';
   isLoading: boolean = false;
 
-  constructor(private voitureService: voitureService) {}
+  constructor(private voitureService: voitureService,public authService: AuthService,) {}
 
   ngOnInit(): void {
     this.loadMarques();

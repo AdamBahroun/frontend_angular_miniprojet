@@ -5,6 +5,22 @@
         <div>
           <h5 class="card-title mb-1">Gestion des Voitures</h5>
           <p class="text-muted mb-0 small">Liste complète du parc automobile</p>
+          <!-- ⭐ Badge indiquant le statut de l'utilisateur -->
+          @if (authService.isloggedIn) {
+            @if (authService.isAdmin()) {
+              <span class="badge bg-success mt-1">
+                <i class="bi bi-shield-check"></i> Connecté en tant qu'Admin ({{authService.loggedUser}})
+              </span>
+            } @else {
+              <span class="badge bg-warning mt-1">
+                <i class="bi bi-eye"></i> Connecté en tant qu'Utilisateur ({{authService.loggedUser}})
+              </span>
+            }
+          } @else {
+            <span class="badge bg-secondary mt-1">
+              <i class="bi bi-person"></i> Non connecté
+            </span>
+          }
         </div>
         <span class="badge bg-light">
           {{sortedVoitures.length || 0}} véhicule(s)
@@ -13,7 +29,7 @@
     </div>
     
     <div class="card-body">
-      <!-- Contrôles de tri discrets -->
+      <!-- Contrôles de tri -->
       <div class="sort-controls">
         <div class="row g-3 align-items-end">
           <div class="col-md-4">
@@ -56,18 +72,19 @@
           </div>
         </div>
         
-        <!-- Indicateur de tri discret -->
-        <div class="row mt-2" *ngIf="sortField">
-          <div class="col">
-            <div class="sort-indicator">
-              Tri actuel: <strong>{{getSortFieldName()}}</strong> 
-              ({{sortDirection === 'asc' ? 'croissant' : 'décroissant'}})
+        @if (sortField) {
+          <div class="row mt-2">
+            <div class="col">
+              <div class="sort-indicator">
+                Tri actuel: <strong>{{getSortFieldName()}}</strong> 
+                ({{sortDirection === 'asc' ? 'croissant' : 'décroissant'}})
+              </div>
             </div>
           </div>
-        </div>
+        }
       </div>
 
-      <!-- Tableau sobre -->
+      <!-- Tableau -->
       <div class="table-container">
         <table class="table">
           <thead>
@@ -102,7 +119,7 @@
                   (click)="changeSort('marque')">
                 Marque
               </th>
-              <th>Actions</th>
+              @if(authService.isAdmin()){<th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -131,18 +148,35 @@
                     }
                   </td>
                   <td>
-                    <div class="btn-group btn-group-sm" role="group">
-                      <button class="btn btn-success" 
-                              [routerLink]="['/updatevoiture',voiture.idVoiture]"
-                              title="Modifier">
-                        Modifier
-                      </button>
-                      <button class="btn btn-danger" 
-                              (click)="supprimerVoiture(voiture)"
-                              title="Supprimer">
-                        Supprimer
-                      </button>
-                    </div>
+                    <!-- ⭐ Affichage conditionnel selon les permissions -->
+                    @if (authService.isAdmin()) {
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-success" 
+                                [routerLink]="['/updatevoiture',voiture.idVoiture]"
+                                title="Modifier">
+                          Modifier
+                        </button>
+                        <button class="btn btn-danger" 
+                                (click)="supprimerVoiture(voiture)"
+                                title="Supprimer">
+                          Supprimer
+                        </button>
+                      </div>
+                    } @else {
+                      <!-- Boutons désactivés pour les non-admins -->
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-secondary" 
+                                hidden
+                                title="Réservé aux administrateurs">
+                          🔒 Modifier
+                        </button>
+                        <button class="btn btn-secondary" 
+                                hidden
+                                title="Réservé aux administrateurs">
+                          🔒 Supprimer
+                        </button>
+                      </div>
+                    }
                   </td>
                 </tr>
               }

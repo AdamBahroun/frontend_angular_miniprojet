@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Voiture } from '../model/voiture.model';
 import { voitureService } from '../services/voiture.service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-Voitures',
@@ -20,7 +21,7 @@ export class voituresComponent implements OnInit {
   sortField: string = 'idVoiture';
   sortDirection: string = 'asc';
   
-  constructor(private VoitureService: voitureService) {}
+  constructor(private VoitureService: voitureService,public authService: AuthService, private router: Router) {}
 
   ngOnInit() {
     this.chargerVoitures();

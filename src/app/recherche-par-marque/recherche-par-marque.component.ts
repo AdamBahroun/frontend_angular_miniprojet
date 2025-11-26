@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Marque } from '../model/marque.model';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-recherche-par-marque',
@@ -17,7 +18,7 @@ export class RechercheParMarqueComponent implements OnInit {
   idmarque!: number;
   isLoading: boolean = false;
 
-  constructor(private voitureService: voitureService) {}
+  constructor(private voitureService: voitureService,public authService: AuthService,) {}
 
   ngOnInit(): void {
     this.loadMarques();

@@ -14,7 +14,7 @@
     
     <div class="card-body">
       <!-- Formulaire d'ajout/mise à jour -->
-      <div class="row mb-4">
+       <div class="row mb-4">
         <div class="col-md-6">
           <div class="card">
             <div class="card-header bg-light">
@@ -31,7 +31,7 @@
             </div>
           </div>
         </div>
-        
+      
         <!-- Contrôles de tri -->
         <div class="col-md-6">
           <div class="sort-controls">
@@ -95,7 +95,7 @@
                   (click)="changeSort('nommarque')">
                 Nom Marque
               </th>
-              <th>Actions</th>
+              @if(authService.isAdmin()){<th>Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -107,11 +107,12 @@
                   </td>
                   <td class="fw-medium">{{marque.nommarque}}</td>
                   <td>
+                    @if (authService.isAdmin()) {
                     <button class="btn btn-success btn-sm" 
                             (click)="updatemarque(marque)"
                             title="Modifier cette marque">
                       Éditer
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               }

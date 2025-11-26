@@ -3,6 +3,7 @@ import { Marque } from '../model/marque.model';
 import { voitureService } from '../services/voiture.service';
 import { CommonModule } from '@angular/common';
 import { UpdateMarqueComponent } from '../update-marque/update-marque.component';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-liste-marques',
@@ -21,7 +22,7 @@ export class ListemarquesComponent implements OnInit {
   sortField: string = 'idmarque';
   sortDirection: string = 'asc';
 
-  constructor(private voitureService: voitureService) { }
+  constructor(private voitureService: voitureService,public authService: AuthService,) { }
 
   ngOnInit(): void {
     this.chargerMarques();

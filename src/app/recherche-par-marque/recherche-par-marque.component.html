@@ -36,9 +36,9 @@
                             <td>{{voiture.prixVoiture}}</td>
                             <td>{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
                             <td>{{voiture.marque?.nommarque}}</td>
-                            <td><a class="btn btn-danger" (click)="supprimervoiture(voiture)">Supprimer</a></td>
+                            @if (authService.isAdmin()){<td><a class="btn btn-danger" (click)="supprimervoiture(voiture)">Supprimer</a></td>
                             <td><a class="btn btn-success"
-                                    [routerLink]="['/updatevoiture',voiture.idVoiture]">Modifier</a></td>
+                                    [routerLink]="['/updatevoiture',voiture.idVoiture]">Modifier</a></td>}
 
 
                         </tr>
