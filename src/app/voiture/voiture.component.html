@@ -5,186 +5,95 @@
         <div>
           <h5 class="card-title mb-1">Gestion des Voitures</h5>
           <p class="text-muted mb-0 small">Liste complète du parc automobile</p>
-          <!-- ⭐ Badge indiquant le statut de l'utilisateur -->
           @if (authService.isloggedIn) {
             @if (authService.isAdmin()) {
-              <span class="badge bg-success mt-1">
-                <i class="bi bi-shield-check"></i> Connecté en tant qu'Admin ({{authService.loggedUser}})
-              </span>
+              <span class="badge bg-success mt-1">Admin ({{authService.loggedUser}})</span>
             } @else {
-              <span class="badge bg-warning mt-1">
-                <i class="bi bi-eye"></i> Connecté en tant qu'Utilisateur ({{authService.loggedUser}})
-              </span>
+              <span class="badge bg-warning mt-1">Utilisateur ({{authService.loggedUser}})</span>
             }
-          } @else {
-            <span class="badge bg-secondary mt-1">
-              <i class="bi bi-person"></i> Non connecté
-            </span>
           }
         </div>
-        <span class="badge bg-light">
-          {{sortedVoitures.length || 0}} véhicule(s)
-        </span>
+        <span class="badge bg-light">{{sortedVoitures.length || 0}} véhicule(s)</span>
       </div>
     </div>
-    
+
     <div class="card-body">
       <!-- Contrôles de tri -->
-      <div class="sort-controls">
-        <div class="row g-3 align-items-end">
-          <div class="col-md-4">
-            <label class="form-label">Trier par</label>
-            <select class="form-select" 
-                    [value]="sortField" 
-                    (change)="changeSort($any($event.target).value)">
-              <option value="idVoiture">ID</option>
-              <option value="nomVoiture">Nom</option>
-              <option value="prixVoiture">Prix</option>
-              <option value="dateCreation">Date création</option>
-              <option value="marque">Marque</option>
-            </select>
-          </div>
-          
-          <div class="col-md-4">
-            <label class="form-label">Ordre</label>
-            <div class="btn-group w-100" role="group">
-              <button type="button" 
-                      class="btn btn-outline-secondary"
-                      [class.active]="sortDirection === 'asc'"
-                      (click)="setSortDirection('asc')">
-                Croissant
-              </button>
-              <button type="button" 
-                      class="btn btn-outline-secondary"
-                      [class.active]="sortDirection === 'desc'"
-                      (click)="setSortDirection('desc')">
-                Décroissant
-              </button>
-            </div>
-          </div>
-          
-          <div class="col-md-4">
-            <div class="d-grid">
-              <button class="btn btn-outline-secondary" (click)="resetSort()">
-                Réinitialiser
-              </button>
-            </div>
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Trier par</label>
+          <select class="form-select" [value]="sortField" (change)="changeSort($any($event.target).value)">
+            <option value="idVoiture">ID</option>
+            <option value="nomVoiture">Nom</option>
+            <option value="prixVoiture">Prix</option>
+            <option value="dateCreation">Date création</option>
+            <option value="nomMarque">Marque</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <div class="btn-group w-100">
+            <button type="button" class="btn btn-outline-secondary" [class.active]="sortDirection==='asc'" (click)="setSortDirection('asc')">Croissant</button>
+            <button type="button" class="btn btn-outline-secondary" [class.active]="sortDirection==='desc'" (click)="setSortDirection('desc')">Décroissant</button>
           </div>
         </div>
-        
-        @if (sortField) {
-          <div class="row mt-2">
-            <div class="col">
-              <div class="sort-indicator">
-                Tri actuel: <strong>{{getSortFieldName()}}</strong> 
-                ({{sortDirection === 'asc' ? 'croissant' : 'décroissant'}})
-              </div>
-            </div>
-          </div>
-        }
+        <div class="col-md-4">
+          <button class="btn btn-outline-secondary w-100" (click)="resetSort()">Réinitialiser</button>
+        </div>
       </div>
 
       <!-- Tableau -->
-      <div class="table-container">
-        <table class="table">
+      <div class="table-responsive">
+        <table class="table table-hover">
           <thead>
-            <tr> 
-              <th class="sortable"
-                  [class.sorted-asc]="sortField === 'idVoiture' && sortDirection === 'asc'"
-                  [class.sorted-desc]="sortField === 'idVoiture' && sortDirection === 'desc'"
-                  (click)="changeSort('idVoiture')">
-                ID
-              </th>
-              <th class="sortable"
-                  [class.sorted-asc]="sortField === 'nomVoiture' && sortDirection === 'asc'"
-                  [class.sorted-desc]="sortField === 'nomVoiture' && sortDirection === 'desc'"
-                  (click)="changeSort('nomVoiture')">
-                Modèle
-              </th>
-              <th class="sortable"
-                  [class.sorted-asc]="sortField === 'prixVoiture' && sortDirection === 'asc'"
-                  [class.sorted-desc]="sortField === 'prixVoiture' && sortDirection === 'desc'"
-                  (click)="changeSort('prixVoiture')">
-                Prix
-              </th>
-              <th class="sortable"
-                  [class.sorted-asc]="sortField === 'dateCreation' && sortDirection === 'asc'"
-                  [class.sorted-desc]="sortField === 'dateCreation' && sortDirection === 'desc'"
-                  (click)="changeSort('dateCreation')">
-                Date Création
-              </th>
-              <th class="sortable"
-                  [class.sorted-asc]="sortField === 'marque' && sortDirection === 'asc'"
-                  [class.sorted-desc]="sortField === 'marque' && sortDirection === 'desc'"
-                  (click)="changeSort('marque')">
-                Marque
-              </th>
-              @if(authService.isAdmin()){<th>Actions</th>}
+            <tr>
+              <th (click)="changeSort('idVoiture')" style="cursor:pointer">ID</th>
+              <th (click)="changeSort('nomVoiture')" style="cursor:pointer">Modèle</th>
+              <th (click)="changeSort('prixVoiture')" style="cursor:pointer">Prix</th>
+              <th (click)="changeSort('dateCreation')" style="cursor:pointer">Date Création</th>
+              <th (click)="changeSort('nomMarque')" style="cursor:pointer">Marque</th>
+              <!-- AJOUT : colonne image -->
+              <th>Image</th>
+              @if(authService.isAdmin()) { <th>Actions</th> }
             </tr>
           </thead>
           <tbody>
             @if (sortedVoitures && sortedVoitures.length > 0) {
               @for (voiture of sortedVoitures; track voiture.idVoiture) {
                 <tr>
-                  <td>
-                    <span class="badge bg-secondary">{{voiture.idVoiture}}</span>
-                  </td>
+                  <td><span class="badge bg-secondary">{{voiture.idVoiture}}</span></td>
                   <td class="fw-medium">{{voiture.nomVoiture}}</td>
-                  <td class="text-success fw-medium">
-                    {{voiture.prixVoiture | number:'1.2-2'}} €
-                  </td>
-                  <td class="text-muted">
-                    {{voiture.dateCreation | date:'dd/MM/yyyy'}}
-                  </td>
+                  <td class="text-success fw-medium">{{voiture.prixVoiture | number:'1.2-2'}} €</td>
+                  <td class="text-muted">{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
                   <td>
-                    @if(voiture.marque) { 
-                      <span class="badge bg-light">
-                        {{voiture.marque.nommarque}}
-                      </span>
+                    @if(voiture.nomMarque) {
+                      <span class="badge bg-light text-dark">{{voiture.nomMarque}}</span>
                     } @else {
-                      <span class="badge bg-light text-muted">
-                        Non assignée
-                      </span>
+                      <span class="badge bg-light text-muted">Non assignée</span>
                     }
                   </td>
+                  <!-- AJOUT : affichage image miniature -->
                   <td>
-                    <!-- ⭐ Affichage conditionnel selon les permissions -->
-                    @if (authService.isAdmin()) {
-                      <div class="btn-group btn-group-sm" role="group">
-                        <button class="btn btn-success" 
-                                [routerLink]="['/updatevoiture',voiture.idVoiture]"
-                                title="Modifier">
-                          Modifier
-                        </button>
-                        <button class="btn btn-danger" 
-                                (click)="supprimerVoiture(voiture)"
-                                title="Supprimer">
-                          Supprimer
-                        </button>
-                      </div>
+                    @if (voiture.imageStr) {
+                      <img [src]="voiture.imageStr" style="height:45px; width:70px; object-fit:cover;" class="rounded">
                     } @else {
-                      <!-- Boutons désactivés pour les non-admins -->
-                      <div class="btn-group btn-group-sm" role="group">
-                        <button class="btn btn-secondary" 
-                                hidden
-                                title="Réservé aux administrateurs">
-                          🔒 Modifier
-                        </button>
-                        <button class="btn btn-secondary" 
-                                hidden
-                                title="Réservé aux administrateurs">
-                          🔒 Supprimer
-                        </button>
-                      </div>
+                      <span class="text-muted small">—</span>
                     }
                   </td>
+                  @if (authService.isAdmin()) {
+                    <td>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-success" [routerLink]="['/updatevoiture', voiture.idVoiture]">Modifier</button>
+                        <button class="btn btn-danger" (click)="supprimerVoiture(voiture)">Supprimer</button>
+                      </div>
+                    </td>
+                  }
                 </tr>
               }
             } @else {
               <tr>
-                <td colspan="6" class="empty-state">
+                <td colspan="7" class="text-center py-4">
                   <h5>Aucune voiture trouvée</h5>
-                  <p class="text-muted">Commencez par ajouter des véhicules à votre parc</p>
+                  <p class="text-muted">Commencez par ajouter des véhicules</p>
                 </td>
               </tr>
             }

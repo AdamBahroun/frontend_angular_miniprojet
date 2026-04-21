@@ -1,66 +1,94 @@
 import { Injectable } from '@angular/core';
-import { User } from '../model/user.model';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { JwtHelperService } from '@auth0/angular-jwt';
+import { User } from '../model/user.model';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root'
 })
 export class AuthService {
-  users: User[] = [
-    { "username": "Admin", "password": "123", "roles": ['ADMIN'] },
-    { "username": "ahmed", "password": "123", "roles": ['USER'] }
-  ];
-  
-  public loggedUser!: string;
-  public isloggedIn: Boolean = false;
-  public roles!: string[];
 
-  constructor(private router: Router) { }
-  SignIn(user: User): Boolean {
-    let validUser: Boolean = false;
-    this.users.forEach((curUser) => {
-      // Vérification insensible à la casse pour le username
-      if (user.username.toLowerCase() === curUser.username.toLowerCase() && user.password == curUser.password) {
-        validUser = true;
-        this.loggedUser = curUser.username; // On garde le username original
+    apiURL: string = 'http://localhost:8080/voiture';
+
+    token!: string;
+    public loggedUser!: string;
+    public isloggedIn: Boolean = false;
+    public roles!: string[];
+    public registeredUser: User = new User();
+
+    private helper = new JwtHelperService();
+
+    constructor(private router: Router, private http: HttpClient) {
+        this.loadToken();
+    }
+
+    login(user: User) {
+        return this.http.post<any>(this.apiURL + '/login', user, { observe: 'response' });
+    }
+
+    saveToken(jwt: string) {
+        const token = jwt.startsWith('Bearer ') ? jwt.substring(7) : jwt;
+        localStorage.setItem('jwt', token);
+        this.token = token;
         this.isloggedIn = true;
-        this.roles = curUser.roles;
-        localStorage.setItem('loggedUser', this.loggedUser);
-        localStorage.setItem('isloggedIn', String(this.isloggedIn));
-      }
-    });
+        this.decodeJWT();
+    }
 
-    return validUser;
-  }
+    decodeJWT() {
+        if (!this.token) return;
+        const decoded = this.helper.decodeToken(this.token);
+        this.roles = decoded.roles;
+        this.loggedUser = decoded.sub;
+    }
 
-  logout() { 
-    this.loggedUser = undefined!;
-    this.roles = undefined!;
-    this.isloggedIn = false;
-    localStorage.removeItem('loggedUser');
-    localStorage.setItem('isloggedIn', String(this.isloggedIn));
-    this.router.navigate(['/login']);
-  }
+    loadToken() {
+        const stored = localStorage.getItem('jwt');
+        if (stored) {
+            this.token = stored;
+            this.isloggedIn = true;
+            this.decodeJWT();
+        }
+    }
 
-   isAdmin():Boolean{
-    if (!this.roles) //this.roles== undefiened
-       return false;
-    return  (this.roles.indexOf('ADMIN') >-1);
+    getToken(): string {
+        if (!this.token) {
+            const stored = localStorage.getItem('jwt');
+            if (stored) {
+                this.token = stored;
+            }
+        }
+        return this.token;
+    }
 
-  }
+    isTokenExpired(): Boolean {
+        const t = this.getToken();
+        if (!t) return true;
+        return this.helper.isTokenExpired(t);
+    }
 
-  setLoggedUserFromLocalStorage(login: string) {
-    this.loggedUser = login;
-    this.isloggedIn = true;
-    this.getUserRoles(login);
-  } 
+    isAdmin(): Boolean {
+        if (!this.roles) return false;
+        return this.roles.indexOf('ADMIN') >= 0;
+    }
 
-  // ⭐ MODIFICATION ICI - Récupération des rôles insensible à la casse
-  getUserRoles(username: string) {    
-    this.users.forEach((curUser) => {
-      if (curUser.username.toLowerCase() === username.toLowerCase()) {
-        this.roles = curUser.roles;
-      }
-    });
-  } 
+    logout() {
+        this.loggedUser = undefined!;
+        this.roles = undefined!;
+        this.token = undefined!;
+        this.isloggedIn = false;
+        localStorage.removeItem('jwt');
+        this.router.navigate(['/login']);
+    }
+
+    registerUser(user: User) {
+        return this.http.post<User>(this.apiURL + '/register', user, { observe: 'response' });
+    }
+
+    setRegisteredUser(user: User) { this.registeredUser = user; }
+    getRegisteredUser(): User { return this.registeredUser; }
+
+    validateEmail(code: string) {
+        return this.http.get<User>(this.apiURL + '/verifyEmail/' + code);
+    }
 }

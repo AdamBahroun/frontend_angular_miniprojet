@@ -1,69 +1,83 @@
 import { Injectable } from '@angular/core';
 import { Voiture } from '../model/voiture.model';
+import { Image } from '../model/image.model';
 import { Marque } from '../model/marque.model';
 import { Observable } from 'rxjs';
 import { MarqueWrapper } from '../model/MarqueWrapped.model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 const httpOptions = {
-  headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    headers: new HttpHeaders({ 'Content-Type': 'application/json' })
 };
 
-@Injectable({
-  providedIn: 'root'
-})
-export class voitureService {
-  apiURL = 'http://localhost:8080/voiture/api';
-  apiURLmarque = 'http://localhost:8080/voiture/marque';
-  
-  constructor(private http: HttpClient) { }
-
-  listevoitures(): Observable<Voiture[]> {
-    return this.http.get<Voiture[]>(this.apiURL);
-  }
-
-  addvoiture(voiture: Voiture): Observable<Voiture> {
-    return this.http.post<Voiture>(this.apiURL, voiture, httpOptions);
-  }
-
-  supprimervoiture(id: number): Observable<void> {
-    const url = `${this.apiURL}/${id}`;
-    return this.http.delete<void>(url);
-  }
-
-  consultervoiture(id: number): Observable<Voiture> {
-    const url = `${this.apiURL}/${id}`;
-    return this.http.get<Voiture>(url);
-  }
-
-  updatevoiture(voiture: Voiture): Observable<Voiture> {
-    return this.http.put<Voiture>(this.apiURL, voiture, httpOptions);
-  }
-
-  listeMarque(): Observable<MarqueWrapper> {
-    return this.http.get<MarqueWrapper>(`${this.apiURLmarque}?page=0&size=1000`);
-  }
-
-  rechercherParMarque(idmarque: number): Observable<Voiture[]> {
-    const url = `${this.apiURL}/marque/${idmarque}`;
-    return this.http.get<Voiture[]>(url);
-  }
-
-  rechercherParNom(nom: string): Observable<Voiture[]> {
-    const url = `${this.apiURL}/voitsByName/${nom}`;
-    return this.http.get<Voiture[]>(url);
-  }
-
-  ajoutermarque(marque: Marque): Observable<Marque> {
-    // Pour une nouvelle marque, l'ID doit être null ou undefined
-    if (marque.idmarque === 0) {
-        marque.idmarque = null as any; // ou undefined
-    }
-    return this.http.post<Marque>(this.apiURLmarque, marque, httpOptions);
+export interface VoitureRequestDTO {
+    nomVoiture: string;
+    prixVoiture: number;
+    dateCreation: Date;
+    idMarque: number;
 }
 
-  
+@Injectable({
+    providedIn: 'root'
+})
+export class voitureService {
+    apiURL = 'http://localhost:8080/voiture/api';
+    apiURLmarque = 'http://localhost:8080/voiture/marque';
 
+    constructor(private http: HttpClient) {}
 
-  
+    listevoitures(): Observable<Voiture[]> {
+        return this.http.get<Voiture[]>(this.apiURL);
+    }
+
+    addvoiture(dto: VoitureRequestDTO): Observable<Voiture> {
+        return this.http.post<Voiture>(this.apiURL, dto, httpOptions);
+    }
+
+    supprimervoiture(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiURL}/${id}`);
+    }
+
+    consultervoiture(id: number): Observable<Voiture> {
+        return this.http.get<Voiture>(`${this.apiURL}/${id}`);
+    }
+
+    updatevoiture(id: number, dto: VoitureRequestDTO): Observable<Voiture> {
+        return this.http.put<Voiture>(`${this.apiURL}/${id}`, dto, httpOptions);
+    }
+
+    listeMarque(): Observable<MarqueWrapper> {
+        return this.http.get<MarqueWrapper>(`${this.apiURLmarque}?page=0&size=1000`);
+    }
+
+    rechercherParMarque(idmarque: number): Observable<Voiture[]> {
+        return this.http.get<Voiture[]>(`${this.apiURL}/marque/${idmarque}`);
+    }
+
+    rechercherParNom(nom: string): Observable<Voiture[]> {
+        return this.http.get<Voiture[]>(`${this.apiURL}/voitsByName/${nom}`);
+    }
+
+    ajoutermarque(marque: Marque): Observable<Marque> {
+        if (marque.idmarque === 0) marque.idmarque = null as any;
+        return this.http.post<Marque>(this.apiURLmarque, marque, httpOptions);
+    }
+
+    uploadImage(file: File, idVoiture: number): Observable<Image> {
+        const formData = new FormData();
+        formData.append('image', file, file.name);
+        return this.http.post<Image>(`${this.apiURL}/image/upload/${idVoiture}`, formData);
+    }
+
+    loadImage(id: number): Observable<Image> {
+        return this.http.get<Image>(`${this.apiURL}/image/info/${id}`);
+    }
+
+    getImagesByVoiture(idVoiture: number): Observable<Image[]> {
+        return this.http.get<Image[]>(`${this.apiURL}/image/voiture/${idVoiture}`);
+    }
+
+    supprimerImage(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiURL}/image/${id}`);
+    }
 }
