@@ -13,8 +13,8 @@ import { VerifEmailComponent } from './verif-email/verif-email.component';
 
 export const routes: Routes = [
     { path: 'voitures',           component: voituresComponent },
-    { path: 'add-voitures',       component: AddvoituresComponent, canActivate: [voitureGuard] },
-    { path: 'updatevoiture/:id',  component: UpdatevoitureComponent },
+    { path: 'add-voitures',      component: AddvoituresComponent,   canActivate: [voitureGuard] },
+    { path: 'updatevoiture/:id', component: UpdatevoitureComponent, canActivate: [voitureGuard] },
     { path: 'rechercheParMarque', component: RechercheParMarqueComponent },
     { path: 'rechercheParNom',    component: RechercheParNomComponent },
     { path: 'login',              component: LoginComponent },

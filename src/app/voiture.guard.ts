@@ -5,10 +5,16 @@ import { inject } from '@angular/core';
 export const voitureGuard: CanActivateFn = (route, state) => {
     const authService = inject(AuthService);
     const router = inject(Router);
-    if (authService.isloggedIn && !authService.isTokenExpired()) {
-        return true;
-    } else {
+
+    if (!authService.isloggedIn || authService.isTokenExpired()) {
         router.navigate(['/login']);
         return false;
     }
+
+    if (!authService.isAdmin()) {
+        router.navigate(['/app-forbidden']);
+        return false;
+    }
+
+    return true;
 };
